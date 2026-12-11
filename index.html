@@ -31,7 +31,10 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .hide{display:none !important}
 
 .top{position:sticky;top:0;z-index:40;background:var(--navy);color:#fff;
-  padding:12px 16px;box-shadow:0 2px 10px rgba(35,42,60,.18)}
+  padding:12px 16px;box-shadow:0 2px 10px rgba(35,42,60,.18);
+  /* home-screen app runs under a see-through status bar: push the header below it */
+  padding-top:calc(12px + env(safe-area-inset-top));
+  padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 .topRow{display:flex;align-items:center;justify-content:space-between;gap:10px;
   max-width:1100px;margin:0 auto;width:100%}
 .brand{display:flex;align-items:baseline;gap:8px;min-width:0}
@@ -51,7 +54,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .muted{color:var(--dim);font-size:13px}
 .center{text-align:center}
 
-.gate{max-width:420px;margin:0 auto;padding:44px 20px}
+.gate{max-width:420px;margin:0 auto;padding:44px 20px;padding-top:max(44px,calc(env(safe-area-inset-top) + 24px))}
 .gateMark{text-align:center;margin-bottom:8px}
 .gateMark .wordmark{color:var(--navy);font-size:19px}
 .gateTitle{text-align:center;font-size:22px;font-weight:800;margin:20px 0 4px;color:var(--navy)}
