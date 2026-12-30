@@ -13,6 +13,7 @@ var PRESENT = false, WALK = false, VIN_OK = false, ATTESTED = false, CANCEL_ARME
 var STOPS = [], STOP_I = 0, FLAGS = [], WALK_T0 = 0, WALK_T1 = 0, CHECK_SCOPE = "";
 var CURRENT = null;
 var SEL = { addons: {}, damage: {}, caddons: {} };
+var SOLD = {};   // add-on name: "" (not answered), "Booked", or who sold it on site
 var THUMBS = {};
 var SCREENS = ["scHome", "scStart", "scJob", "scInspect", "scComplete", "scCallback", "scDone"];
 
@@ -235,6 +236,7 @@ function optsHtml(group, items, cls) {
 function toggleOpt(group, i) {
   SEL[group][i] = !SEL[group][i];
   el("o-" + group + "-" + i).classList.toggle("on", !!SEL[group][i]);
+  if (group === "caddons") renderSold();
 }
 function picked(group, items) {
   var out = [];
@@ -919,16 +921,43 @@ function goComplete() {
     (CURRENT.vinInUrable === "Yes" ? '<span class="chip ok">VIN in Urable</span>'
                                     : '<span class="chip warn">VIN not in Urable</span>');
   clearGroup("caddons", DATA.addons);
+  SOLD = {};
   var pre = (CURRENT.addons || "").split(",").map(function (s) { return s.trim(); });
   (DATA.addons || []).forEach(function (a, k) {
-    if (pre.indexOf(a) !== -1) { SEL.caddons[k] = true; var e = el("o-caddons-" + k); if (e) e.classList.add("on"); }
+    if (pre.indexOf(a) !== -1) { SEL.caddons[k] = true; SOLD[a] = "Booked"; var e = el("o-caddons-" + k); if (e) e.classList.add("on"); }
   });
+  renderSold();
   el("cLabor").value = ""; el("cNotes").value = ""; el("cIssues").value = "";
   setWalk(false);
   el("attestText").textContent = ME + " - I have done the final check on this vehicle and I do not expect a callback.";
   ATTESTED = false;
   el("attestBox").classList.remove("on");
   screen("scComplete");
+}
+
+// Who sold each add-on. Ones picked when the job started count as booked.
+// Ones added during the job need one tap. Extra labor is not a sale.
+function soldItems() {
+  return picked("caddons", DATA.addons).filter(function (a) { return a !== "Additional Labor"; });
+}
+function renderSold() {
+  var items = soldItems();
+  el("cSoldWrap").classList.toggle("hide", !items.length);
+  var who = [ME].concat((DATA.people || []).filter(function (p) { return p !== ME; }));
+  el("cSold").innerHTML = items.map(function (a) {
+    var k = (DATA.addons || []).indexOf(a), v = SOLD[a] || "";
+    var b = function (val, text, n) {
+      return '<button class="soldBtn' + (v === val ? ' on' : '') + '" aria-pressed="' + (v === val) +
+        '" onclick="setSold(' + k + ',' + n + ')">' + esc(text) + '</button>';
+    };
+    return '<div class="soldRow' + (v ? '' : ' ask') + '" id="sold-' + k + '"><div class="soldName">' + esc(a) + '</div>' +
+      '<div class="soldBtns">' + b("Booked", "Already booked", -1) +
+      who.map(function (p) { return b(p, p, (DATA.people || []).indexOf(p)); }).join("") + '</div></div>';
+  }).join("");
+}
+function setSold(k, n) {
+  SOLD[DATA.addons[k]] = n < 0 ? "Booked" : DATA.people[n];
+  renderSold();
 }
 
 function toggleAttest() {
@@ -938,6 +967,12 @@ function toggleAttest() {
 
 function submitComplete() {
   if (!CURRENT) return;
+  var ask = soldItems().filter(function (a) { return !SOLD[a]; })[0];
+  if (ask) {
+    toast("Tap who sold the " + ask + ".");
+    el("sold-" + DATA.addons.indexOf(ask)).scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
   if (!ATTESTED) {
     toast("Tick the confirmation before completing.");
     el("attestBox").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -952,6 +987,8 @@ function submitComplete() {
     issues: el("cIssues").value.trim(),
     walkthroughDone: WALK,
     addons: picked("caddons", DATA.addons),
+    soldOnSite: soldItems().filter(function (a) { return SOLD[a] && SOLD[a] !== "Booked"; })
+      .map(function (a) { return { addon: a, by: SOLD[a] }; }),
     inspectionSeconds: (WALK_T0 && WALK_T1) ? Math.round((WALK_T1 - WALK_T0) / 1000) : "",
     stopsConfirmed: STOPS.length ? STOPS.length + " of " + STOPS.length : "",
     flags: FLAGS.map(function (f) { return f.title + ": " + f.text; }),

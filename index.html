@@ -99,6 +99,14 @@ select.in{appearance:none;background-image:url("data:image/svg+xml;charset=utf8,
 .opt.dmg.on{border-color:var(--amber);background:#FDF7EA}
 .opt.dmg.on .box{background:var(--amber);border-color:var(--amber)}
 
+.soldRow{border:1.5px solid var(--line);border-radius:11px;background:var(--card);padding:12px;margin-bottom:8px}
+.soldRow.ask{border-color:var(--amber);background:#FDF7EA}
+.soldName{font-weight:800;font-size:14.5px;margin-bottom:9px}
+.soldBtns{display:flex;flex-wrap:wrap;gap:8px}
+.soldBtn{border:1.5px solid var(--line);border-radius:999px;background:var(--card);padding:10px 16px;
+  min-height:44px;font-size:14px;font-weight:700;color:var(--navy)}
+.soldBtn.on{background:var(--navy);border-color:var(--navy);color:#fff}
+
 .btnPrimary{width:100%;background:var(--red);color:#fff;border-radius:13px;padding:16px;
   font-weight:800;font-size:15.5px;box-shadow:0 4px 14px rgba(155,36,42,.28)}
 .btnPrimary:active{opacity:.88}
@@ -468,6 +476,12 @@ body.noScroll{overflow:hidden}
     <label class="f">Add-ons actually performed</label>
     <div class="muted" style="margin:-4px 0 9px">Correct this if it changed on site. It is what gets billed.</div>
     <div class="opts" id="cAddons"></div>
+
+    <div id="cSoldWrap" class="hide">
+      <label class="f">Who sold each add-on?</label>
+      <div class="muted" style="margin:-4px 0 9px">Did the customer say yes to it today? Tap who sold it. If it was on the booking, tap Already booked.</div>
+      <div id="cSold"></div>
+    </div>
 
     <label class="f">Extra labor beyond the quote (minutes)</label>
     <input class="in" id="cLabor" inputmode="numeric" placeholder="0">
